@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<!--
+  Mechabellum Counter Picker: подбор контр-пиков
+  Разработчик: TickToad
+  Copyright (c) 2026 TickToad. Лицензия MIT (файл LICENSE).
+  Неофициальный фанатский проект. Mechabellum, названия юнитов и изображения
+  принадлежат их правообладателям и под лицензию MIT не подпадают.
+-->
+<html lang="ru"><head>
+<meta name="author" content="TickToad">
+<meta name="copyright" content="© 2026 TickToad, MIT License"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>Mechabellum: сбор отряда v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0f1319}
+body{font-family:'Roboto Condensed','Roboto','Segoe UI',sans-serif;color:#eef2f8}
+#board{width:3840px;height:2160px;padding:24px 28px;position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column}
+#army{display:grid;grid-template-columns:1.15fr 1.35fr 1.1fr;gap:20px;height:560px;flex:none;margin-bottom:18px}
+.box{background:#1a212b;border-radius:16px;padding:20px 24px;border-top:10px solid #8592a5;display:flex;flex-direction:column;gap:12px;min-height:0}
+#foe{border-color:#ff6b5e}#mine{border-color:#6fe08a}
+.box>h2{font-size:42px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.body{overflow-y:auto;min-height:0;flex:1;padding-right:6px}
+#sum .body{overflow-y:auto}
+.hint{font-size:32px;line-height:1.35;color:#b8c3d3}
+#reset{font:700 26px 'Roboto Condensed',sans-serif;padding:6px 18px;border-radius:10px;border:3px solid #ff6b5e;background:none;color:#fff;cursor:pointer}
+#reset:disabled{visibility:hidden}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;align-items:center;gap:10px;background:#2a1f24;border-radius:12px;padding:8px 12px;font-size:32px;font-weight:700}
+.row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:52px;height:52px;font-size:36px;font-weight:700;line-height:1;border:0;border-radius:10px;background:#fff;color:#10141a;cursor:pointer}
+.step b{min-width:44px;text-align:center;font-size:40px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;align-items:center;gap:12px;background:#1f3328;border:4px solid #6fe08a;border-radius:12px;padding:8px 14px}
+.tile .ico{width:64px;height:64px;flex:none;border-radius:10px;background:#0f141b;display:grid;place-items:center;font-size:24px;font-weight:700;color:#9fb0c6}
+.tile div{flex:1;min-width:0;font-size:32px;font-weight:700;line-height:1.1}
+.tile small{display:block;font-size:20px;font-weight:600;color:#a9e9b7;white-space:normal}
+.tile>b{font-size:54px;flex:none}
+.big{font-size:32px;font-weight:700;line-height:1.25}
+.big strong{font-size:56px;color:#6fe08a}
+
+.line{font-size:22px;line-height:1.25;margin-top:6px}
+.warn{color:#ffb0a9}
+
+.alt{display:flex;justify-content:space-between;gap:10px;background:#232c38;border-radius:10px;padding:8px 12px;margin-top:6px;cursor:pointer;border:2px solid transparent}
+.alt.sel{border-color:#ffd978}
+.alt b{font-size:24px}
+.alt small{font-size:18px;color:#b8c3d3}
+
+.role{font-size:20px;color:#a9e9b7;margin-top:6px}
+#budget{width:110px;background:#0f1319;border:2px solid #3a4655;color:#fff;border-radius:8px;padding:4px 8px;font:700 26px 'Roboto Condensed',sans-serif;text-align:center}
+#build{font:700 24px 'Roboto Condensed',sans-serif;padding:6px 16px;border-radius:8px;border:2px solid #6fe08a;background:#1f3328;color:#6fe08a;cursor:pointer}
+main{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;align-items:start;flex:1;min-height:0}
+main>section{display:flex;flex-direction:column;min-height:0}
+.s2{grid-column:span 2}
+.c-st{--c:#ff9d7a}.c-cover{--c:#7fd6c2}.c-clear{--c:#ffc24b}.c-fat{--c:#62b6ff}.c-other{--c:#c59bff}
+.gh{border-bottom:8px solid var(--c);padding:0 6px 6px;margin-bottom:10px}
+.gh h2{font-size:34px;line-height:1.1}.gh p{display:none}
+.list{display:flex;flex-direction:column;gap:8px}
+.s2 .list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+article{position:relative;height:160px;background:#1a212b;border:6px solid transparent;border-radius:14px;padding:8px 10px;cursor:pointer;user-select:none;display:flex;flex-direction:column;gap:6px}
+article:hover,article:focus-visible{border-color:#8592a5;outline:none}
+article header{display:flex;align-items:center;gap:10px;flex:none}
+.ico{position:relative;width:62px;height:62px;flex:none;background:#0f141b;border-radius:10px;border:1px solid #26303c}
+.ico b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700;color:#9fb0c6}
+.ico img{position:relative;width:100%;height:100%;object-fit:contain;background:#1a212b;border-radius:9px;filter:grayscale(1)}
+h3{font-size:42px;line-height:1.05;flex:1;min-width:0;color:#dbe2ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cost{font-style:normal;font-size:30px;font-weight:700;color:#ffd978;align-self:flex-start}
+.tags{display:flex;gap:6px;margin-top:0;overflow:hidden;white-space:nowrap;flex:none}
+em{font-style:normal;font-size:30px;font-weight:700;padding:4px 11px;border-radius:7px;background:#293341;color:#c3cddc}
+article dl{display:none}
+article.counter,article.extra{background:#1f3a2a;border-color:#6fe08a}
+article.extra{border-style:dashed}
+article.picked{background:#3a2226;border:6px solid #ff6b5e}
+
+article.counter img,article.extra img,article.picked img{filter:none}
+article.counter h3,article.extra h3,article.picked h3{color:#fff}
+article .mark{position:static;margin-top:auto;height:40px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:8px;background:#6fe08a;color:#10141a;font-size:26px;font-weight:700}
+.picked .mark{background:#ff6b5e}
+article.marked .tags{display:none}
+.note{font-size:20px;line-height:1.28;padding:10px;border:3px dashed #3f7a6e;border-radius:12px;color:#cfe6d6}
+.note.air{border-color:#7a5f9e;color:#e0d0f4;grid-column:span 2}
+
+/* равные колонки: содержимое карточки не может растягивать сетку */
+main{grid-template-columns:repeat(7,minmax(0,1fr))}
+main>section,article{min-width:0}
+.s2 .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+article{height:196px;overflow:hidden}
+.tags{flex-wrap:wrap;white-space:normal;max-height:80px}
+em{font-size:25px;padding:3px 9px;white-space:nowrap}
+
+:root{--me:#35c8ff;--foe:#ff4d42;--amber:#ffb02e;--steel:#3b4d63;
+--cut:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+html,body{background:#05080d}
+#board{background-color:#070b11;background-image:radial-gradient(ellipse 45% 40% at 0 0,#ff4d4224,transparent),radial-gradient(ellipse 45% 40% at 100% 100%,#35c8ff24,transparent),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='180'%3E%3Cpath d='M52 0v30L0 60v60l52 30v30M52 30l52 30v60l-52 30' fill='none' stroke='%2335c8ff' stroke-opacity='.09' stroke-width='2'/%3E%3C/svg%3E")}
+#army{height:680px}
+.box{position:relative;border-radius:0;border-top:0;clip-path:var(--cut);background:linear-gradient(180deg,var(--tint,#3b4d6355),transparent 130px),#0e1621f2;box-shadow:inset 0 0 0 3px var(--edge,var(--steel)),inset 0 8px 0 var(--edge,var(--steel))}
+#foe{--edge:var(--foe);--tint:#ff4d4244}#mine{--edge:var(--me);--tint:#35c8ff44}#sum{--edge:var(--amber);--tint:#ffb02e33}
+.box>h2,.gh h2,.tile>b,.step b,.big strong{font-family:'Russo One','Roboto Condensed',sans-serif;font-weight:400}
+.box>h2{text-transform:uppercase;letter-spacing:2px}
+.row{border-radius:0;background:linear-gradient(90deg,#ff4d4240,#1a1218);box-shadow:inset 6px 0 0 var(--foe)}
+.step button{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);background:#eaf6ff}
+.step button:hover{background:var(--amber)}
+#reset,#build,#budget{border-radius:0}
+#reset{border-color:var(--foe);background:#ff4d4222}
+#build{border:0;background:var(--amber);color:#160d00;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);padding:10px 34px;text-transform:uppercase}
+.tile{border-radius:0;border-color:var(--me);background:linear-gradient(90deg,#35c8ff38,#0d1a27)}
+.tile small,.role{color:#a5e4ff}.big strong{color:var(--amber)}
+.alt{border-radius:0;background:#152234}.alt.sel{border-color:var(--amber)}
+
+.gh{border:0;background:linear-gradient(90deg,var(--c),transparent) bottom/100% 6px no-repeat,linear-gradient(180deg,transparent,color-mix(in srgb,var(--c) 22%,transparent));padding:4px 14px 12px}
+.gh h2{text-transform:uppercase;letter-spacing:1px;font-size:32px;color:#fff;white-space:nowrap}
+article{border-radius:0;border:0;padding:14px 16px;clip-path:var(--cut);background:linear-gradient(160deg,#1d2a3b,#0d141e 70%);box-shadow:inset 0 0 0 2px var(--steel),inset 7px 0 0 var(--c,#62b6ff);transition:filter .12s,box-shadow .12s}
+article:hover,article:focus-visible{filter:brightness(1.35);box-shadow:inset 0 0 0 4px var(--amber)}
+article{cursor:grab}article:active{cursor:grabbing}
+
+.ico{border-radius:0;border:2px solid #4a6079;background:radial-gradient(#294159,#09101a)}
+.ico img{background:transparent;filter:grayscale(.6) brightness(1.15)}
+h3{color:#f1f6fc;letter-spacing:.5px}.cost{color:var(--amber)}
+em{border-radius:0;background:#24354a;color:#cbd9ea}
+article.picked{border:0;background:linear-gradient(160deg,#6a1f22,#220c10);box-shadow:inset 0 0 0 5px var(--foe),inset 0 0 36px #ff4d42aa}
+article.counter,article.extra{border:0;background:linear-gradient(160deg,#10507a,#08192a);box-shadow:inset 0 0 0 5px var(--me),inset 0 0 36px #35c8ffaa}
+article.picked,article.counter,article.extra{animation:lock .25s ease-out}
+@keyframes lock{from{filter:brightness(2.4)}to{filter:none}}
+@media (prefers-reduced-motion:reduce){article{animation:none!important;transition:none}}
+article .mark{border-radius:0;background:var(--me);color:#03121c}.picked .mark{background:var(--foe);color:#1c0303}
+
+.note,.note.air{border-radius:0;border-style:solid;border-width:0 0 0 6px;background:#0d1a27;border-color:var(--me);color:#d4e8f7}.note.air{border-color:#c59bff}
+
+.stphead{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:700;color:var(--amber);margin:4px 0 8px}
+.stphead button{font:700 26px 'Roboto Condensed',sans-serif;padding:4px 16px;border:2px solid var(--steel);background:#152234;color:#fff;cursor:pointer}
+.stphead button.on{background:var(--amber);border-color:var(--amber);color:#160d00}
+.stp{display:grid;grid-template-columns:44px 38% 1fr;gap:10px;align-items:center;font-size:30px;background:#152234;padding:6px 10px;margin-bottom:6px}
+.stp i{font-style:normal;font-weight:700;color:var(--amber)}.stp .f{color:#ff8a80}.stp .m{color:#6fd8ff}.stp em{font-size:24px;padding:0;background:none}
+.stp em.warn{color:#ffb0a9}
+
+#catalog article,main article{touch-action:none;cursor:grab}
+article.lifted{opacity:.35;outline:4px dashed var(--amber);outline-offset:-8px;filter:grayscale(1)}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.ghost{position:fixed;left:0;top:0;width:560px;height:176px;z-index:9999;pointer-events:none;transform-origin:0 0;will-change:transform}
+.ghost .in{height:100%;display:flex;align-items:center;gap:20px;padding:0 26px;clip-path:var(--cut);color:#fff;font-family:'Russo One','Roboto Condensed',sans-serif;background:linear-gradient(135deg,#2b3d55,#0e1724);box-shadow:inset 0 0 0 5px var(--accent,var(--amber));transition:background .15s,box-shadow .15s;transform:rotate(var(--tilt,0deg))}
+.ghost .ico{width:112px;height:112px;flex:none;position:relative;display:grid;place-items:center;font-size:42px;border:3px solid var(--accent,var(--amber));background:radial-gradient(#294159,#09101a)}
+.ghost .ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:none}
+.ghost .ico b{position:static}
+.ghost .nm{flex:1;min-width:0;font-size:42px;line-height:1.05}
+.ghost .nm small{display:block;margin-top:10px;font:700 30px 'Roboto Condensed',sans-serif;color:var(--accent,var(--amber))}
+.ghost .pr{align-self:flex-start;margin-top:22px;font-size:40px;color:var(--amber)}
+.ghost.to-foe{--accent:#ff4d42}.ghost.to-foe .in{background:linear-gradient(135deg,#7a2325,#220c10)}
+.ghost.to-mine{--accent:#35c8ff}.ghost.to-mine .in{background:linear-gradient(135deg,#11608f,#08192a)}
+.dz{position:absolute;inset:14px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border:5px dashed var(--z);background:#070d15e6;color:var(--z);font-family:'Russo One',sans-serif;text-transform:uppercase;pointer-events:none;transition:background .15s,inset .15s}
+.dz i{font-style:normal;font-size:150px;line-height:1}.dz b{font-weight:400;font-size:56px}
+.dz span{font:700 38px 'Roboto Condensed',sans-serif;text-transform:none;color:#eef6ff}
+#foe{--z:#ff6b5e}#mine{--z:#35c8ff}
+.over .dz{inset:4px;border-style:solid;border-width:8px;background:color-mix(in srgb,var(--z) 26%,#070d15f2);box-shadow:inset 0 0 90px var(--z)}
+
+.toast{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:30px;padding:18px 22px 18px 34px;font-size:38px;font-weight:700;background:#0b1420;box-shadow:inset 0 0 0 4px var(--z),0 16px 40px #000c;white-space:nowrap}
+.toast button{font:700 34px 'Roboto Condensed',sans-serif;padding:8px 28px;border:0;background:var(--amber);color:#160d00;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ghost .in,.dz{transition:none;transform:none}}
+
+article.own,article.auto{background:linear-gradient(160deg,#10507a,#08192a);box-shadow:none}
+article.own{box-shadow:inset 0 0 0 6px var(--me),inset 0 0 36px #35c8ffaa}
+article.auto{outline:6px dashed var(--me);outline-offset:-6px}
+article.own.auto{outline:4px dashed #fff;outline-offset:-14px}
+article.own img,article.auto img{filter:none}
+.tile.own{border:5px solid var(--me)}
+.tile.auto{border:5px dashed var(--me);background:#0b1826}
+.tile .ico{position:relative}.tile .ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.grp{margin-bottom:10px}
+.ownstep{display:flex;align-items:center;gap:8px;flex:none}
+.ownstep button{width:54px;height:54px;font-size:38px;font-weight:700;border:0;background:#eaf6ff;color:#10141a;cursor:pointer}
+.ownstep b{font:400 48px 'Russo One',sans-serif;min-width:76px;text-align:center}
+.foebtns{display:flex;gap:14px}
+#nextPack{font:700 34px 'Roboto Condensed',sans-serif;padding:8px 26px;border:0;background:var(--amber);color:#160d00;cursor:pointer;text-transform:none;letter-spacing:0}
+#nextPack:hover{filter:brightness(1.15)}
+.setinfo{display:flex;align-items:center;gap:18px;font-size:32px;font-weight:700;background:#2a2718;padding:8px 16px;margin-bottom:12px}
+.setinfo b{color:var(--amber);white-space:nowrap}.setinfo span{flex:1}.setinfo i{font-style:normal;white-space:nowrap}
+.setinfo .pos{color:#7ee08f}.setinfo .neg{color:#ffb0a9}
+em{font-size:23px;padding:2px 8px}
+.tags{gap:6px}
+em.k-aoe{background:#4a3410;color:#ffd58a}em.k-single{background:#4a1f24;color:#ffb3ac}
+em.k-tg-all{background:#123f57;color:#a5e4ff}
+em.k-air-up,em.k-air-atk,em.k-aoe-up{background:#2a1d3d;color:#d9b3ff;box-shadow:inset 0 0 0 1px #7a5f9e;font-style:italic}
+#prevPack,#autoBudget{font:700 30px 'Roboto Condensed',sans-serif;border:2px solid var(--amber);background:#2a2718;color:#fff;cursor:pointer;padding:6px 20px}
+#autoBudget.on{background:var(--amber);color:#160d00}
+.tabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:4px solid var(--me)}
+.tabs button{flex:1;font:700 32px 'Roboto Condensed',sans-serif;padding:6px;border:0;background:#152234;color:#a5c4da;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--me);color:#03121c}
+.stplist.two{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.stplist.two .stp{font-size:23px;grid-template-columns:30px 40% 1fr;gap:6px;padding:4px 8px}
+.stplist.two .stp em{font-size:19px}
+
+article[data-rel]{filter:none}
+article[data-rel]::after{content:attr(data-rel);position:absolute;right:10px;bottom:8px;z-index:3;font-size:28px;font-weight:700;padding:2px 14px;background:#ff4d42;color:#1c0303}
+article[data-rel="бьёт"]::after{background:#6fe08a;color:#04210c}
+article[data-rel="обмен"]::after{background:var(--amber);color:#160d00}
+article[data-far]{opacity:.4}
+article[data-dim]{opacity:.18}
+article[data-found]{box-shadow:inset 0 0 0 7px var(--amber)!important}
+em.k-air-atk{cursor:pointer}em.on,.tech.on{background:var(--amber)!important;color:#160d00!important;font-style:normal}
+.tech{font:700 24px 'Roboto Condensed',sans-serif;border:2px solid var(--amber);background:#152234;color:#fff;padding:0 10px;cursor:pointer}
+.tile small{font-size:24px;line-height:1.2}
+.tile{padding:4px 12px}.tile .ico{width:66px;height:66px}
+.grp .stphead{margin:0 0 4px}.grp{margin-bottom:6px}
+#sumBody .big{font-size:40px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:8px 0}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:30px}
+.pair b{padding:1px 10px}.pair .us{background:#11557d}.pair .them{background:#7a2325}.pair i{font-style:normal;color:#8fa6bd}
+.pair em{font-size:30px;background:var(--amber);color:#160d00;font-weight:700}
+.weak{font-size:32px;color:#ffb0a9;margin-bottom:10px}
+#sumBody .alt b{font-size:30px}#sumBody .alt small{font-size:28px}
+#filters{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:34px;font-weight:700}
+#filters button{font:700 32px 'Roboto Condensed',sans-serif;padding:8px 24px;border:2px solid var(--steel);background:#152234;color:#fff;cursor:pointer}
+#filters button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#160d00}
+#filters small{margin-left:auto;font-size:30px;color:#93a9c0}
+#find{display:none;position:absolute;left:50%;top:720px;transform:translateX(-50%);z-index:40;font-size:48px;font-weight:700;padding:14px 34px;background:#0b1420;box-shadow:inset 0 0 0 4px var(--amber),0 14px 40px #000c;white-space:nowrap}
+
+/* усиленная подсветка связей */
+article{transition:opacity .15s,filter .15s,box-shadow .15s}
+article[data-rel]{--rel:#ff4d42;box-shadow:inset 0 0 0 7px var(--rel),inset 0 0 55px var(--rel)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--rel) 42%,#0d141e),#0d141e 80%)!important;filter:brightness(1.15)}
+article[data-rel="бьёт"]{--rel:#3dff7a}
+article[data-rel="обмен"]{--rel:#ffb02e}
+article[data-rel]::after{background:var(--rel)!important;font-family:'Russo One','Roboto Condensed',sans-serif;font-size:28px;text-transform:uppercase;padding:2px 10px;right:7px;bottom:7px}
+article[data-rel] .mark{right:190px}
+article[data-far]{opacity:.16;filter:grayscale(1) brightness(.7)}
+#catalog:has(article[data-rel],article[data-far]) article:hover{box-shadow:inset 0 0 0 8px #fff,inset 0 0 50px #ffffff88!important;filter:brightness(1.3);opacity:1}
+@media (prefers-reduced-motion:reduce){article{transition:none}}
+#fsBtn{font:700 30px 'Roboto Condensed',sans-serif;padding:6px 20px;border:2px solid var(--amber);background:#2a2718;color:#fff;cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap}
+#mbar #fsBtn{font-size:14px;flex:0 0 auto;padding:6px}
+
+@media (pointer:coarse){html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}}
+#catalog article{touch-action:pinch-zoom!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.zoomed #catalog article{touch-action:manipulation!important}
+button,input{touch-action:manipulation}
+article.held{box-shadow:inset 0 0 0 9px #fff,inset 0 0 60px #ffffff99!important;filter:brightness(1.3)}
+#rotate{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:10000;font:700 15px/1.35 'Roboto Condensed',sans-serif;padding:10px 14px;border:2px solid #ffb02e;background:#0b1420f2;color:#fff}
+
+/* Стиль как в меню игры: только цвет и форма, размеры не меняются */
+:root{--me:#4f9dff;--foe:#e2545f;--amber:#e2a54a;--steel:#33457a;--line:#3d5391;
+--cut:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);
+--btn:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+html,body{background:#070912}
+#board{background:radial-gradient(ellipse 60% 45% at 50% 0,#1c2b5a66,transparent),linear-gradient(180deg,#0b0f1f,#070912 60%,#05060c)}
+.box{clip-path:var(--cut);background:linear-gradient(180deg,#171f3d,#0e1328 30%,#0b0f20);box-shadow:inset 0 0 0 2px var(--line),inset 0 0 40px #2a3f7a33}
+#foe{--edge:#8d3a4a}#mine{--edge:#3f6fc0}#sum{--edge:var(--line)}
+#foe,#mine,#sum{box-shadow:inset 0 0 0 2px var(--edge),inset 0 5px 0 var(--edge),inset 0 0 40px #2a3f7a33;background:linear-gradient(180deg,color-mix(in srgb,var(--edge) 34%,#10162e),#0e1328 120px,#0b0f20)}
+.box>h2,.gh h2{color:#dce6fb;text-shadow:0 0 14px #4f9dff66}
+.gh{background:linear-gradient(180deg,#19223f,#10162c);box-shadow:inset 0 -5px 0 var(--c),inset 0 0 0 1px var(--line);clip-path:var(--btn)}
+article{clip-path:polygon(20px 0,100% 0,100% 100%,0 100%,0 20px);background:linear-gradient(180deg,#232e52,#151c36 55%,#0f1428);box-shadow:inset 0 0 0 2px #4a62a5,inset 0 -5px 0 var(--c,#4f9dff)}
+article::before{content:'';position:absolute;left:0;top:0;width:30px;height:30px;background:linear-gradient(135deg,#a9c6ff 0 50%,transparent 50%);pointer-events:none;z-index:2}
+article:hover,article:focus-visible{box-shadow:inset 0 0 0 3px #9cc2ff,inset 0 0 34px #4f9dff66}
+.ico{border-color:#4a62a5;background:radial-gradient(#34467a,#0d1226)}
+h3{color:#eef2ff}.cost{color:#f0b85a}
+em{background:#2a3661;color:#c9d6f5}
+em.k-single{background:#46283c;color:#f3b5bc}em.k-aoe{background:#453522;color:#f2cb8b}em.k-tg-all{background:#1f4071;color:#bcd8ff}
+article.picked{background:linear-gradient(180deg,#6d2c3b,#3a1622 60%,#220d16);box-shadow:inset 0 0 0 4px var(--foe),inset 0 0 36px #e2545f88}
+article.counter,article.extra,article.own,article.auto{background:linear-gradient(180deg,#2c5796,#17305c 60%,#0f1d3a)}
+article .mark{background:linear-gradient(180deg,#69adff,#3f86e6);color:#06102a}
+.picked .mark{background:linear-gradient(180deg,#ee6f78,#c63f4c);color:#1d0408}
+.row{background:linear-gradient(90deg,#4a1f2e,#1a1326);box-shadow:inset 6px 0 0 var(--foe)}
+.tile,.tile.own,.tile.auto{background:linear-gradient(180deg,#1d2b52,#121a35);border-color:var(--me)}
+.stp,.alt{background:linear-gradient(180deg,#1a2345,#131a33);box-shadow:inset 0 0 0 1px #2f3f6a}
+.alt.sel{border-color:var(--amber)}
+.pair .us{background:#24508f}.pair .them{background:#7a2c3c}
+button,#reset,#build,#nextPack,#prevPack,#autoBudget,#fsBtn,#filters button{clip-path:var(--btn);border-radius:0}
+.step button,.ownstep button{background:linear-gradient(180deg,#3a4d85,#222e57);color:#fff;box-shadow:inset 0 0 0 2px #8fb3ff;clip-path:var(--btn)}
+.step button:hover,.ownstep button:hover{background:linear-gradient(180deg,#5578c4,#34498a)}
+#reset,#prevPack,#autoBudget,#fsBtn,#filters button,#mine button:not([data-cap]):not([data-view]):not([data-v]):not([data-own]),.stphead button{background:linear-gradient(180deg,#27355f,#161e3b);color:#dbe6ff;border-color:#5a78bd;box-shadow:inset 0 0 14px #4f9dff33}
+#reset{border-color:#b5505e}
+#mine #build,#build,#nextPack{background:linear-gradient(180deg,#e9b05a,#b7741f);color:#1b0f02;border:0;box-shadow:inset 0 2px 0 #ffe2ad}
+#autoBudget.on,.stphead button.on,#filters button[aria-pressed="true"],.tech.on,em.on{background:linear-gradient(180deg,#4d8fe6,#2a5cae)!important;color:#fff!important;border-color:#a9ccff}
+#budget{background:#0b1022;color:#fff;border-color:#5a78bd;border-radius:0}
+.tabs{border-bottom-color:#4f9dff}
+.tabs button{background:#151d3a;color:#93a7d6;clip-path:var(--btn)}
+.tabs button[aria-selected="true"]{background:repeating-linear-gradient(115deg,#ffffff0d 0 6px,transparent 6px 12px),linear-gradient(180deg,#1d3566,#3567bd);color:#fff;box-shadow:inset 0 -5px 0 #8cc4ff}
+.stphead{color:#9fc1ff}
+.toast,#find{background:#10162e;clip-path:var(--cut)}
+</style></head><body><div id="board">
+<div id="army">
+  <section class="box" id="foe" data-drop="Армия врага"><h2>1. Армия врага<span class="foebtns"><button id="prevPack" aria-label="Предыдущий набор" title="Предыдущий набор">◀</button><button id="nextPack">+ Стартовый набор</button><button id="reset">Сбросить</button></span></h2><div class="body" id="foeBody"></div></section>
+  <section class="box" id="mine" data-drop="Ваш отряд"><h2>2. Ваш отряд <span style="font-size:20px;font-weight:600;color:#b8c3d3">бюджет</span> <input id="budget" type="number" min="100" max="20000" step="100" value="700"><button id="build">Подобрать</button><button id="clearMine" style="font:700 22px 'Roboto Condensed',sans-serif;padding:6px 14px;border-radius:0;border:2px solid #3a4655;background:#152234;color:#cfd8e6;cursor:pointer">Очистить</button></h2><div class="body" id="mineBody"></div></section>
+  <section class="box" id="sum"><h2>3. Итог</h2><div class="body" id="sumBody"></div></section>
+</div>
+<main id="catalog"></main>
+</div>
+<script>
+const DATA = {"units":[{"id":"crawler","ru":"Ползун","cost":100,"target":"ground","flying":false,"tags":["single","tg-ground","melee","swarm","high-speed","rapid-fire"]},{"id":"fang","ru":"Клык","cost":100,"target":"all","flying":false,"tags":["single","tg-all","mid","swarm","rapid-fire","high-damage","aoe-up"]},{"id":"hound","ru":"Гончая","cost":100,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","swarm","high-speed"]},{"id":"void-eye","ru":"Глаз пустоты","cost":100,"target":"ground","flying":false,"tags":["single","tg-ground","air-up","mid","high-hp","high-damage","emp"]},{"id":"arclight","ru":"Светоч","cost":100,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","high-hp","rapid-fire","emp","air-atk"]},{"id":"marksman","ru":"Снайпер","cost":100,"target":"all","flying":false,"tags":["single","tg-all","long","high-hp","high-damage","emp"]},{"id":"vortex","ru":"Вихрь","cost":100,"target":"ground","flying":false,"tags":["single","tg-ground","mid","high-hp","high-damage","emp"]},{"id":"mustang","ru":"Мустанг","cost":200,"target":"all","flying":false,"tags":["single","tg-all","mid","swarm","high-speed","rapid-fire","missile-interceptor"]},{"id":"sledgehammer","ru":"Кувалда","cost":200,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","swarm","high-hp","emp"]},{"id":"stormcaller","ru":"Буревестник","cost":200,"target":"ground","flying":false,"tags":["aoe","tg-ground","long","high-damage","emp"]},{"id":"steel-ball","ru":"Стальной шар","cost":200,"target":"ground","flying":false,"tags":["single","tg-ground","melee","high-speed","high-hp","rapid-fire","high-damage"]},{"id":"fire-badger","ru":"Огневик","cost":200,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","high-hp","rapid-fire"]},{"id":"sabertooth","ru":"Саблезуб","cost":200,"target":"ground","flying":false,"tags":["single","tg-ground","mid","high-hp","high-damage","missile-interceptor"]},{"id":"tarantula","ru":"Тарантул","cost":200,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","high-hp","rapid-fire","air-atk"]},{"id":"rhino","ru":"Носорог","cost":200,"target":"ground","flying":false,"tags":["aoe","tg-ground","melee","high-speed","high-hp","rapid-fire","high-damage"]},{"id":"hacker","ru":"Хакер","cost":200,"target":"ground","flying":false,"tags":["single","tg-ground","long","rapid-fire","emp"]},{"id":"wasp","ru":"Оса","cost":200,"target":"all","flying":true,"tags":["single","tg-all","melee","air","swarm","high-speed","high-damage","emp"]},{"id":"phoenix","ru":"Феникс","cost":200,"target":"all","flying":true,"tags":["single","tg-all","long","air","high-speed","high-damage","emp"]},{"id":"phantom-ray","ru":"Фантомный луч","cost":200,"target":"all","flying":true,"tags":["aoe","tg-all","mid","air","high-speed","high-hp","high-damage"]},{"id":"wraith","ru":"Призрак","cost":300,"target":"all","flying":true,"tags":["aoe","tg-all","mid","air","high-hp"]},{"id":"typhoon","ru":"Тайфун","cost":300,"target":"all","flying":false,"tags":["aoe","tg-all","mid","high-hp","rapid-fire"]},{"id":"farseer","ru":"Провидец","cost":300,"target":"all","flying":false,"tags":["aoe","tg-all","long","high-speed","high-damage","emp","missile-interceptor"]},{"id":"scorpion","ru":"Скорпион","cost":300,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","high-hp","high-damage"]},{"id":"centurion","ru":"центурион","cost":300,"target":"all","flying":false,"tags":["single","tg-all","long","high-hp","rapid-fire"]},{"id":"vulcan","ru":"Вулкан","cost":400,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","giant","high-hp","rapid-fire"]},{"id":"melting-point","ru":"Плавильня","cost":400,"target":"all","flying":false,"tags":["single","tg-all","long","giant","high-hp","rapid-fire","high-damage","emp"]},{"id":"fortress","ru":"Крепость","cost":400,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","giant","high-hp","rapid-fire","high-damage"]},{"id":"sandworm","ru":"Песчаный червь","cost":400,"target":"ground","flying":false,"tags":["aoe","tg-ground","melee","giant","high-speed","high-hp","high-damage","air-atk"]},{"id":"raiden","ru":"Райден","cost":400,"target":"all","flying":true,"tags":["aoe","tg-all","long","air","giant","high-damage","emp"]},{"id":"overlord","ru":"Владыка","cost":500,"target":"all","flying":true,"tags":["aoe","tg-all","long","air","giant","high-speed","high-damage"]},{"id":"war-factory","ru":"Военный завод","cost":800,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","titan","high-hp","rapid-fire","high-damage","missile-interceptor"]},{"id":"abyss","ru":"Бездна","cost":800,"target":"all","flying":true,"tags":["aoe","tg-all","mid","air","titan","high-hp","high-damage"]},{"id":"mountain","ru":"Гора","cost":800,"target":"ground","flying":false,"tags":["aoe","tg-ground","mid","titan","high-hp","high-damage","air-atk"]}],"counters":{"crawler":["marksman","melting-point","steel-ball","fang","sledgehammer","stormcaller","hacker"],"fang":["centurion","raiden","marksman","phoenix","void-eye","wasp"],"hound":["crawler","fang"],"void-eye":["hound","sabertooth","steel-ball","tarantula","sledgehammer","melting-point"],"arclight":["fang","crawler","hound","mustang"],"marksman":["melting-point","phoenix","arclight","fire-badger","wraith","fortress","sabertooth","tarantula","scorpion","typhoon","mountain","phantom-ray","overlord"],"vortex":["hound","void-eye","arclight","marksman","fire-badger","centurion"],"mustang":["raiden","phoenix","void-eye","fang","wasp","overlord"],"sledgehammer":["crawler","hound","mustang","stormcaller"],"stormcaller":["marksman","melting-point","fang","arclight","hacker"],"steel-ball":["melting-point","fire-badger","fortress","rhino","typhoon","mountain","sandworm"],"fire-badger":["crawler","hound","mustang"],"sabertooth":["vortex","fire-badger"],"tarantula":["fang","crawler"],"rhino":["farseer","hound","arclight","vulcan","fire-badger","sledgehammer"],"hacker":["sabertooth","rhino","tarantula"],"wasp":["centurion","phoenix","phantom-ray"],"phoenix":["melting-point","steel-ball","void-eye","arclight","vulcan","fire-badger","wraith","sabertooth","sledgehammer","rhino","tarantula","scorpion","mountain","phantom-ray","overlord","sandworm"],"phantom-ray":["vortex"],"wraith":["crawler","wasp"],"typhoon":["fang","crawler","wasp"],"farseer":["void-eye","phantom-ray"],"scorpion":["vortex","centurion","steel-ball","hound","arclight","typhoon"],"centurion":["arclight","marksman","phoenix","wraith"],"vulcan":["fang","crawler","hound","mustang"],"melting-point":["abyss","vulcan","wraith","fortress","sabertooth","rhino","tarantula","typhoon","mountain","phantom-ray","overlord","war-factory"],"fortress":["phoenix","farseer","wasp","arclight","vulcan","sabertooth","rhino","tarantula","hacker"],"sandworm":["marksman","stormcaller","sabertooth","tarantula","scorpion","vulcan"],"raiden":["sledgehammer","stormcaller","steel-ball","fire-badger","phoenix","phantom-ray","phantom-ray"],"overlord":["steel-ball","vulcan","wraith","sabertooth","sledgehammer","scorpion","typhoon","phantom-ray","stormcaller","hacker","sandworm"],"war-factory":["sledgehammer","stormcaller","sandworm"],"abyss":["crawler","hound","stormcaller","steel-ball"],"mountain":["sledgehammer","fire-badger","tarantula","vulcan","fortress","sandworm"]}};
+const UNITS = Object.fromEntries(DATA.units.map(u=>[u.id,u]));
+const COUNTERS = DATA.counters;
+const COUNTERED_BY = {};
+for(const [a,list] of Object.entries(COUNTERS)) for(const b of list) (COUNTERED_BY[b] ||= []).push(a);
+
+const TAG_RU={'tg-ground':'Только земля','tg-all':'Земля / воздух','mid':'Средняя дистанция','long':'Высокая дальность','single':'Одиночная цель','swarm':'Рой','high-speed':'Высокая скорость','melee':'Ближний бой','rapid-fire':'Высокая скорость атаки','high-damage':'Высокий урон','aoe':'AOE','high-hp':'Высокий уровень здоровья','long-range':'Высокая дальность','emp':'ЭМИ','missile-interceptor':'Перехватчик ракет','giant':'Гигант','titan':'Титан','air':'Летает','air-up':'Летает (апгрейд)','air-atk':'Воздух (апгрейд)','aoe-up':'AOE (апгрейд)'};
+const ICON={
+'crawler':'crawler','fang':'fang','hound':'hound','arclight':'arclight','marksman':'marksman','mustang':'mustang','sledgehammer':'sledgehammer','stormcaller':'stormcaller','steel-ball':'steel_ball','tarantula':'tarantula','sabertooth':'sabertooth','rhino':'rhino','hacker':'hacker','wasp':'wasp','phoenix':'phoenix','phantom-ray':'phantom_ray','wraith':'wraith','scorpion':'scorpion','vulcan':'vulcan','melting-point':'melting_point','fortress':'fortress','sandworm':'sandworm','raiden':'raiden','overlord':'overlord','war-factory':'war_factory','fire-badger':'fire_badger','typhoon':'typhoon','farseer':'farseer'};
+const ICON_EXTRA={
+'void-eye':'https://mechahome.net/wp-content/uploads/2025/12/void_eye.png',
+'mountain':'https://mechahome.net/wp-content/uploads/2025/12/mountain.png'};
+const CATEGORIES=[
+{title:'Против крупных',desc:'Одиночная цель: бьют танков и гигантов',cls:'c-st',ids:['marksman','melting-point','phoenix','steel-ball','void-eye','farseer']},
+{title:'Прикрытие',desc:'Трэш перед дорогими юнитами',cls:'c-cover',ids:['fang','crawler','wasp','hound']},
+{title:'Зачистка',desc:'Снимают толпы мелких',cls:'c-clear',ids:['arclight','vulcan','fire-badger','mustang','wraith','raiden']},
+{title:'Фронт',desc:'Держат урон',cls:'c-fat s2',ids:['fortress','sabertooth','sledgehammer','rhino','tarantula','scorpion','typhoon','mountain','phantom-ray','vortex','centurion']},
+{title:'Особые',desc:'Воздух, титаны, арта, контроль, производство',cls:'c-other s2',ids:['overlord','stormcaller','hacker','war-factory','sandworm','abyss']}
+];
+
+const picked=new Set(), qty=new Map();
+const playerUnits=new Map();
+let manual=false, budget=700, bestSquad=null, alts=[], selectedAlt=0;
+
+const cost=id=>UNITS[id].cost;
+const tech=new Set(); // включённые зенитные технологии
+const canHit=(a,d)=>d.flying?(a.target==='all'||tech.has(a.id)):(a.target==='all'||a.target==='ground');
+const counters=(a,d)=>(COUNTERS[a]||[]).includes(d);
+
+function flow(F,need,army){
+  const E=Object.keys(need),U=Object.keys(army),left={},cap={},sent={};
+  E.forEach(e=>left[e]=need[e]/100);U.forEach(u=>cap[u]=army[u]*cost(u)/100);
+  let seen;
+  for(;;){
+    const q=E.filter(e=>left[e]>0),from={};seen=new Set(q);let end=null;
+    for(let i=0;i<q.length&&!end;i++){const e=q[i];
+      for(const u of U){if(!F.get(e).has(u)||from[u]!==undefined)continue;from[u]=e;
+        if(cap[u]>0){end=u;break}
+        for(const x of E)if(!seen.has(x)&&sent[x+'|'+u]>0){seen.add(x);from['e'+x]=u;q.push(x)}}}
+    if(!end)break;
+    const path=[];let u=end,amt=cap[end],e;
+    for(;;){e=from[u];path.push([e,u]);const back=from['e'+e];if(back===undefined){amt=Math.min(amt,left[e]);break}amt=Math.min(amt,sent[e+'|'+back]);u=back}
+    cap[end]-=amt;left[e]-=amt;
+    path.forEach(([x,y],i)=>{sent[x+'|'+y]=(sent[x+'|'+y]||0)+amt;if(i<path.length-1){const prev=path[i+1][1];sent[x+'|'+prev]-=amt}});
+  }
+  return{deficit:E.reduce((s,e)=>s+left[e],0)*100,cut:[...seen],sent};
+}
+// Только контрпики: юнит берётся в отряд, только если бьёт хотя бы одного из выбранных врагов.
+const threats=(e,u)=>counters(e,u)&&canHit(UNITS[e],UNITS[u]);
+const answers=e=>Object.keys(UNITS).filter(u=>counters(u,e)&&canHit(UNITS[u],UNITS[e]));
+function closed(army,enemies){ // припас нельзя засчитать дважды
+  const F=new Map(enemies.map(e=>[e.id,new Set(answers(e.id))])),need={};
+  enemies.forEach(e=>need[e.id]=e.qty*cost(e.id));return flow(F,need,army);
+}
+const armySupply=en=>en.reduce((t,e)=>t+e.qty*cost(e.id),0);
+const exposure=(u,en)=>en.reduce((t,e)=>t+(threats(e.id,u)?e.qty*cost(e.id):0),0)/armySupply(en);
+const strength=(u,en)=>en.reduce((t,e)=>t+(answers(e.id).includes(u)?e.qty*cost(e.id):0),0)/armySupply(en);
+const RISK_WEIGHT=0.5; // насколько уязвимость важна по сравнению с покрытием
+function evaluate(army,enemies){
+  const f=closed(army,enemies);let spent=0,risk=0,n=0;
+  for(const u in army){const c=army[u]*cost(u);spent+=c;n+=army[u];
+    risk+=c*exposure(u,enemies)}
+  const danger=spent?risk/spent:0;
+  return{army,deficit:f.deficit,sent:f.sent,spent,danger,n,loss:f.deficit/armySupply(enemies)+RISK_WEIGHT*danger};
+}
+const better=(a,b)=>a.loss-b.loss||a.spent-b.spent||a.n-b.n;
+const key=a=>Object.keys(a).sort().map(u=>u+a[u]).join();
+// Кандидаты против цели e: сначала те, кого НИКТО из текущих врагов не контрит, и из них проверенные.
+const UNVERIFIED=['vortex','centurion','raiden','abyss'];
+function candidates(e,en,cap=Infinity){
+  const all=answers(e).filter(u=>cost(u)<=cap),safe=all.filter(u=>!en.some(x=>threats(x.id,u))),sure=safe.filter(u=>!UNVERIFIED.includes(u));
+  return sure.length?sure:safe.length?safe:all;
+}
+const OVERSPEND=100;
+function optimize(enemies,budget,seed={}){
+  const seedSpent=Object.entries(seed).reduce((t,[u,n])=>t+n*cost(u),0);
+  const base=optimizeWithin(enemies,budget,budget+seedSpent,seed);
+  if(!base[0].deficit)return base;
+  const extra=optimizeWithin(enemies,budget+OVERSPEND,budget+OVERSPEND+seedSpent,seed).filter(x=>!x.deficit);
+  return extra.length?extra:base;
+}
+function optimizeWithin(enemies,budget,fillBudget,seed={}){
+  const pool=[...new Set(enemies.flatMap(e=>candidates(e.id,enemies)))],levels=[],seen=new Set();
+  const top=Math.floor(budget/100),done=[];levels[0]=[evaluate(seed,enemies)];
+  for(let l=0;l<=top;l++){
+    const cur=(levels[l]||[]).sort(better).slice(0,30);
+    for(const s of cur){done.push(s);if(!s.deficit)continue;
+      for(const u of pool){const nl=l+cost(u)/100;if(nl>top)continue;
+        const army={...s.army,[u]:(s.army[u]||0)+1},k=key(army);if(seen.has(k))continue;seen.add(k);
+        const x=evaluate(army,enemies);if(x.deficit<s.deficit)(levels[nl]||=[]).push(x)}}
+  }
+  done.sort(better);
+  // остаток бюджета идёт в запас: самые безопасные контр-юниты против самых дорогих целей
+  return done.slice(0,4).map(s=>{
+    const army={...s.army};let left=fillBudget-s.spent; // запас добираем только в пределах исходного бюджета
+    const weight=u=>enemies.reduce((t,e)=>t+(answers(e.id).includes(u)?e.qty*cost(e.id):0),0);
+    const danger=u=>exposure(u,enemies);
+    const order=[...pool].sort((a,b)=>danger(a)-danger(b)||weight(b)-weight(a));
+    while(!s.deficit){const u=order.filter(u=>cost(u)<=left).sort((a,b)=>danger(a)-danger(b)||(army[a]||0)-(army[b]||0)||weight(b)-weight(a))[0];
+      if(!u)break;army[u]=(army[u]||0)+1;left-=cost(u)}
+    return evaluate(army,enemies)}).filter((s,i,a)=>a.findIndex(t=>key(t.army)===key(s.army))===i);
+}
+
+function initials(name){
+  const words=name.split(' ');
+  return words.length>1?words.slice(0,2).map(w=>w[0]).join('').toUpperCase():name.slice(0,2).toUpperCase();
+}
+
+function cardHTML(id){
+  const u=UNITS[id];
+  const flags=u.tags.filter(t=>['air','giant','titan'].includes(t)).length;
+  const up=u.tags.filter(t=>['air-up','air-atk','aoe-up'].includes(t));
+  const rest=u.tags.filter(t=>!['air-up','air-atk','aoe-up'].includes(t)).slice(0,3+flags);
+  const tags=[...rest,...up].map(t=>`<em class="k-${t}">${TAG_RU[t]||t}</em>`).join('');
+  const beats=(COUNTERS[id]||[]).map(x=>`<span>${UNITS[x].ru}</span>`).join('');
+  const fears=(COUNTERED_BY[id]||[]).map(x=>`<span>${UNITS[x].ru}</span>`).join('');
+  const icon=ICON[id]?`https://raw.githubusercontent.com/LukeSideris/mechabellum/main/src/data/thumbnails/units/${ICON[id]}.png`:ICON_EXTRA[id];
+  return `<article data-id="${id}">
+    <header><div class="ico"><b>${initials(u.ru)}</b>${icon?`<img src="${icon}" alt="" onerror="this.remove()">`:''}</div><h3>${u.ru}</h3><i class="cost">${u.cost}</i></header>
+    <div class="tags">${tags}</div>
+    <dl class="g"><dt>Бьёт</dt><dd>${beats||'<i>не указано</i>'}</dd></dl>
+    <dl class="r"><dt>Боится</dt><dd>${fears||'<i>не указано</i>'}</dd></dl>
+  </article>`;
+}
+
+function renderCatalog(){
+  const main=document.getElementById('catalog');
+  main.innerHTML=CATEGORIES.map(cat=>`<section class="${cat.cls||''}"><div class="gh"><h2>${cat.title}</h2><p>${cat.desc}</p></div><div class="list">${cat.ids.map(cardHTML).join('')}</div>${cat.note?`<p class="note ${cat.cls.includes('other')?'air':''}">${cat.note}</p>`:''}</section>`).join('');
+  main.querySelectorAll('article').forEach(c=>{
+    const id=c.dataset.id;
+    c.tabIndex=0;c.setAttribute('role','button');
+    c.addEventListener('click',()=>toggle(id));
+    c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(id);}});
+  });
+}
+
+function updateCardStates(){
+  document.querySelectorAll('article').forEach(c=>{
+    const id=c.dataset.id;
+    c.classList.remove('picked','counter','extra','marked');
+    c.querySelector('.mark')?.remove();
+    c.setAttribute('aria-pressed',picked.has(id));
+    if(picked.has(id)){
+      c.classList.add('picked','marked');
+      c.insertAdjacentHTML('beforeend',`<div class="mark">Враг: ${qty.get(id)}</div>`);
+    } else if(bestSquad && bestSquad.squad.includes(id)){
+      c.classList.add('counter','marked');
+      const n=bestSquad.squad.filter(x=>x===id).length;
+      c.insertAdjacentHTML('beforeend',`<div class="mark">В отряде ×${n}</div>`);
+    }
+  });
+}
+
+function render(){
+  updateCardStates();
+  reset.disabled=!picked.size;
+  if(!picked.size){
+    document.getElementById('foeBody').innerHTML='<p class="hint">Нажмите на карточку юнита внизу. Он появится здесь, а кнопками «−» и «+» можно задать число отрядов.</p>';
+    document.getElementById('mineBody').innerHTML=playerUnits.size?'<div class="tiles">'+[...playerUnits].map(([id,n])=>{const u=UNITS[id];return `<div class="tile"><div class="ico">${initials(u.ru)}</div><div>${u.ru}<small>${n} × ${u.cost} = ${n*u.cost} supply</small></div><b>×${n}</b></div>`}).join('')+'</div><p class="hint">Перетащите юнитов врага в «Армию врага» и нажмите «Подобрать» — отряд докомплектуется контр-юнитами.</p>':'<p class="hint">Перетащите юниты из каталога в «Армию врага» и в «Ваш отряд».</p>';
+    document.getElementById('sumBody').innerHTML='<p class="hint"><span class="warn">Красный</span>: противник<br><span style="color:#35c8ff">Синий</span>: ваш отряд<br>Наведите на карточку, чтобы увидеть, кого она бьёт и кого боится.</p>';
+    fit(); return;
+  }
+  const enemies=[...picked].map(id=>({id,qty:qty.get(id)||1}));
+  const counts={}; for(const id of bestSquad.squad) counts[id]=(counts[id]||0)+1;
+  document.getElementById('foeBody').innerHTML='<div class="rows">'+[...picked].map(id=>`<div class="row"><span class="nm">${UNITS[id].ru}</span><span class="step" data-u="${id}"><button data-d="-1">−</button><b>${qty.get(id)}</b><button data-d="1">+</button></span></div>`).join('')+'</div>';
+  document.getElementById('mineBody').innerHTML='<div class="tiles">'+Object.entries(counts).map(([id,n])=>{
+    const u=UNITS[id];
+    return `<div class="tile"><div class="ico">${initials(u.ru)}</div><div>${u.ru}<small>${n} × ${u.cost} = ${n*u.cost} supply</small><small>бьёт ${Math.round(strength(id,enemies)*100)}% армии · боится ${Math.round(exposure(id,enemies)*100)}%</small></div><b>×${n}</b></div>`;
+  }).join('')+'</div>'+'<div class="role"></div>';
+  const x=bestSquad,need=enemies.reduce((t,e)=>t+e.qty*cost(e.id),0),ok=need-x.deficit;
+  document.querySelector('#mineBody .role').textContent=`Потрачено ${x.spent} из ${budget} supply · отрядов: ${x.n}`+(x.spent>budget?` · перерасход ${x.spent-budget}`:'');
+  const names=a=>Object.entries(a).map(([u,n])=>UNITS[u].ru+' ×'+n).join(', ')||'нет';
+  const danger=Math.round(x.danger*100);
+  const who=enemies.map(e=>{const by=Object.keys(x.army).filter(u=>x.sent[e.id+'|'+u]>0).map(u=>UNITS[u].ru);
+    const short=e.qty*cost(e.id)-Object.keys(x.army).reduce((t,u)=>t+(x.sent[e.id+'|'+u]||0)*100,0);
+    return `<div class="line">${UNITS[e.id].ru} ← ${by.join(', ')}${short?` <span class="warn">${answers(e.id).length?'не хватает '+short:'контры в базе нет'}</span>`:''}</div>`}).join('');
+  const weak=Object.keys(x.army).filter(u=>enemies.some(e=>threats(e.id,u))).map(u=>UNITS[u].ru);
+  document.getElementById('sumBody').innerHTML=`<div class="big">Закрыто <strong>${Math.round(ok/need*100)}%</strong> армии врага</div>
+    ${x.deficit?`<div class="big warn">Не закрыто ${x.deficit} из ${need} supply</div>`:`<div class="big">Все ${need} supply под контрой</div>`}
+    <div class="big">Уязвимость отряда <span class="${danger>30?'warn':''}">${danger}%</span></div>
+    ${who}${weak.length?`<div class="line warn">Под ударом: ${weak.join(', ')}</div>`:''}
+    <div class="line"><b>Варианты:</b></div>`+alts.map((a,i)=>`<div class="alt ${i===selectedAlt?'sel':''}" data-alt="${i}"><b>${i?'Вариант '+(i+1):'Лучший'}</b><small>${names(a.army)} · ${a.spent}</small></div>`).join('');
+  document.querySelectorAll('.alt').forEach(el=>el.onclick=()=>{selectedAlt=+el.dataset.alt;bestSquad=alts[selectedAlt];render()});
+  fit();
+}
+
+function build(){
+  if(!picked.size){bestSquad=null;alts=[];manual=false;budget=700;document.getElementById('budget').value=700;render();return;}
+  const enemies=[...picked].map(id=>({id,qty:qty.get(id)||1}));
+  if(!manual){budget=Math.min(20000,closed(Object.fromEntries(playerUnits),enemies).deficit);document.getElementById('budget').value=budget;}
+  const seed=Object.fromEntries(playerUnits);
+  alts=optimize(enemies,budget,seed).map(x=>({...x,squad:Object.entries(x.army).flatMap(([u,n])=>Array(n).fill(u))}));
+  bestSquad=alts[0];selectedAlt=0;render();
+}
+function toggle(id){
+  if(picked.has(id)){picked.delete(id);qty.delete(id);}
+  else {picked.add(id);qty.set(id,1);}
+  if(picked.size) build(); else {bestSquad=null;alts=[];render();}
+}
+
+function change(id,d){
+  const v=(qty.get(id)||0)+d;
+  if(v<=0){qty.delete(id);picked.delete(id);} else {qty.set(id,Math.min(9,v));picked.add(id);}
+  if(picked.size) build(); else {bestSquad=null;alts=[];render();}
+}
+
+function fit(){
+  if(window.visualViewport&&visualViewport.scale>1.01)return; // не сбивать увеличение пальцами
+  const w=3840,h=2160;
+  const k=Math.min(innerWidth/w,innerHeight/h);
+  const x=(innerWidth-w*k)/2,y=(innerHeight-h*k)/2;
+  document.getElementById('board').style.transform=`translate(${x}px,${y}px) scale(${k})`;
+}
+
+const reset=document.getElementById('reset');
+reset.addEventListener('click',()=>{picked.clear();qty.clear();bestSquad=null;alts=[];build();});
+function addEnemy(id){if(!UNITS[id])return;qty.set(id,(qty.get(id)||0)+1);picked.add(id);build();}
+function addPlayer(id){if(!UNITS[id])return;playerUnits.set(id,(playerUnits.get(id)||0)+1);build();}
+document.getElementById('clearMine').addEventListener('click',()=>{playerUnits.clear();build();});
+document.getElementById('board').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');
+  if(b)return change(b.closest('.step').dataset.u,+b.dataset.d);
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'){picked.clear();qty.clear();bestSquad=null;alts=[];render();}});
+addEventListener('resize',fit);addEventListener('load',fit);document.fonts.ready.then(fit);
+// Поэтапный сбор: враги добавляются в порядке выбора, купленное остаётся в отряде.
+let stepCap=200;
+function stepPlan(enemies){
+  const own=Object.fromEntries(playerUnits),ownSpent=Object.entries(own).reduce((t,[u,n])=>t+n*cost(u),0);
+  let army={...own};
+  return enemies.map((foe,k)=>{
+    const en=enemies.slice(0,k+1);
+    const spent=Object.entries(army).reduce((t,[u,n])=>t+n*cost(u),0),left=armySupply(en)-(spent-ownSpent);
+    const pool=[...new Set(en.flatMap(e=>candidates(e.id,en,stepCap)))]; // только враги текущего шага
+    const search=left=>{
+    let best={add:{},res:evaluate(army,en),price:0},beam=[best];const seen=new Set();
+    for(let d=0;d<8&&beam.length;d++){
+      const next=[];
+      for(const s of beam)for(const u of pool){
+        const price=s.price+cost(u);if(price>left)continue;
+        const add={...s.add,[u]:(s.add[u]||0)+1},id=key(add);if(seen.has(id))continue;seen.add(id);
+        const total={...army};for(const x in add)total[x]=(total[x]||0)+add[x];
+        const res=evaluate(total,en);if(res.deficit<s.res.deficit)next.push({add,res,price});
+      }
+      next.sort((a,b)=>a.res.loss-b.res.loss||a.price-b.price);beam=next.slice(0,20);
+      if(beam[0]&&beam[0].res.loss<best.res.loss)best=beam[0];
+    }
+    return best;};
+    let best=search(left);
+    if(best.res.deficit){const extra=search(left+OVERSPEND);if(!extra.res.deficit)best=extra;}
+    army=best.res.army;
+    return{foe,add:best.add,price:best.price,deficit:best.res.deficit,over:Math.max(0,best.res.spent-ownSpent-armySupply(en))};
+  });
+}
+const renderBase=render;
+render=function(){
+  renderBase();
+  if(!picked.size)return;
+  const plan=stepPlan([...picked].map(id=>({id,qty:qty.get(id)||1})));
+  const rows=plan.map((s,i)=>`<div class="stp"><i>${i+1}</i><span>враг + <b class="f">${UNITS[s.foe.id].ru}${s.foe.qty>1?' ×'+s.foe.qty:''}</b></span><span>→ ${Object.entries(s.add).map(([u,n])=>`<b class="m">${UNITS[u].ru} ×${n}</b>`).join(', ')||'ничего не покупать'}${s.price?' ('+s.price+')':''}${s.over?` <em>перерасход ${s.over}</em>`:''}${s.deficit?` <em class="warn">не закрыто ${s.deficit}</em>`:''}</span></div>`).join('');
+  const opts=[[200,'до 200'],[300,'до 300'],[9999,'любые']].map(([v,t])=>`<button data-cap="${v}" class="${v===stepCap?'on':''}">${t}</button>`).join('');
+  const body=document.getElementById('mineBody');
+  body.insertAdjacentHTML('afterbegin',`<div class="stphead">Пошагово для полигона · юниты ${opts}</div>${rows}<div class="stphead">Если покупать всё сразу</div>`);
+  body.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>{stepCap=+b.dataset.cap;render()});
+};
+// Свои юниты (старт и бесплатные) зафиксированы: сплошная рамка. Подобранные алгоритмом: пунктир.
+const renderPrev=render;
+render=function(){
+  renderPrev();
+  const own=Object.fromEntries(playerUnits),buy={};
+  if(picked.size&&bestSquad)for(const [u,n] of Object.entries(bestSquad.army))if(n>(own[u]||0))buy[u]=n-(own[u]||0);
+  const sum=o=>Object.entries(o).reduce((t,[u,n])=>t+n*cost(u),0);
+  const tile=(id,n,locked)=>{const u=UNITS[id],en=[...picked].map(x=>({id:x,qty:qty.get(x)||1}));
+    return `<div class="tile ${locked?'own':'auto'}"><div class="ico">${document.querySelector(`article[data-id="${id}"] .ico`).innerHTML}</div><div>${u.ru}<small>${locked?'есть у вас':'купить · '+n*u.cost+' supply'}${en.length?` · бьёт ${Math.round(strength(id,en)*100)}% · боится ${Math.round(exposure(id,en)*100)}%`:''}</small></div>${locked?`<span class="ownstep"><button data-own="${id}" data-v="-1" aria-label="Убавить">−</button><b>×${n}</b><button data-own="${id}" data-v="1" aria-label="Добавить">+</button></span>`:`<b>×${n}</b>`}</div>`};
+  const group=(title,o,locked)=>Object.keys(o).length?`<div class="grp"><div class="stphead">${title}</div><div class="tiles">${Object.entries(o).map(([u,n])=>tile(u,n,locked)).join('')}</div></div>`:'';
+  const body=document.getElementById('mineBody');
+  if(playerUnits.size||picked.size){
+    body.querySelector('.tiles')?.remove();
+    const auto=group('Докупить · подобрано алгоритмом',buy,false);
+    const role=body.querySelector('.role');
+    [...body.querySelectorAll('.stphead')].find(h=>h.textContent.startsWith('Если покупать'))?.remove();
+    body.insertAdjacentHTML('afterbegin',group('Старт и бесплатные · не меняются',own,true)+(role?auto||'<p class="hint">Докупать ничего не нужно.</p>':''));
+    if(role){const g=body.querySelectorAll(':scope > .grp');(g[g.length-1]||body.querySelector(':scope > .hint')).after(role);
+      const spent=sum(buy);role.textContent=`Докупка ${spent} из ${budget} supply`+(spent>budget?` · перерасход ${spent-budget}`:'')+(playerUnits.size?` · своих на ${sum(own)}`:'')}
+  }
+  if(picked.size){
+    document.querySelectorAll('.alt').forEach((el,i)=>{const list=Object.entries(alts[i].army).filter(([u,n])=>n>(own[u]||0)).map(([u,n])=>UNITS[u].ru+' ×'+(n-(own[u]||0)));
+      el.querySelector('small').textContent=list.length?'купить: '+list.join(', ')+' · '+(alts[i].spent-sum(own)):'без докупки'});
+  }
+  document.querySelectorAll('article').forEach(c=>{
+    const id=c.dataset.id,o=own[id]||0,b=buy[id]||0,foe=picked.has(id);
+    c.classList.remove('own','auto','counter');c.querySelector('.mark.ally')?.remove();
+    if(!o&&!b){if(!foe){c.classList.remove('marked');c.querySelector('.mark')?.remove()}return}
+    const text=[o&&'есть ×'+o,b&&'купить ×'+b].filter(Boolean).join(' · ');
+    if(foe){c.querySelector('.mark').textContent=`Враг: ${qty.get(id)} · ${text}`;return}
+    c.querySelector('.mark')?.remove();
+    if(o)c.classList.add('own');if(b)c.classList.add('auto');c.classList.add('marked');
+    c.insertAdjacentHTML('beforeend',`<div class="mark ally">${text[0].toUpperCase()+text.slice(1)}</div>`);
+  });
+  body.querySelectorAll('[data-own]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const u=btn.dataset.own,n=(playerUnits.get(u)||0)+ +btn.dataset.v;n>0?playerUnits.set(u,Math.min(9,n)):playerUnits.delete(u);build()});
+};
+// Стартовые наборы первого раунда: [юнит за 100 (×3), юнит за 200 (×2), модификатор HP]
+const START_SETS=`marksman sledgehammer -200,crawler mustang 500,fang steel-ball 700,crawler steel-ball 200,fang sledgehammer 100,crawler sledgehammer -300,arclight steel-ball 300,arclight sledgehammer -200,marksman tarantula 300,fang tarantula 100,crawler tarantula -300,crawler sabertooth -400,fang sabertooth 200,arclight sabertooth -300,hound sledgehammer 100,hound mustang 400,hound steel-ball 100,void-eye sledgehammer 300,void-eye mustang 500,void-eye tarantula -100,hound sabertooth -300,fang fire-badger 100,crawler fire-badger -100,marksman fire-badger 100,void-eye fire-badger -100,vortex sledgehammer 500,vortex mustang 400,vortex tarantula 500,vortex fire-badger 100`.split(',').map(x=>{const [a,b,hp]=x.split(' ');return{units:{[a]:3,[b]:2},hp:+hp}});
+let setIdx=-1;
+function nextStartSet(dir){
+  const back=dir===-1,len=START_SETS.length;
+  // убираем только отряды прошлого набора: добавленное вручную остаётся
+  const add=(id,n)=>{const v=Math.min(9,(qty.get(id)||0)+n);if(v>0){qty.set(id,v);picked.add(id)}else{qty.delete(id);picked.delete(id)}};
+  if(setIdx>=0)for(const [u,n] of Object.entries(START_SETS[setIdx].units))if(qty.has(u))add(u,-n);
+  setIdx=back?(setIdx<=0?len-1:setIdx-1):(setIdx+1)%len;
+  for(const [u,n] of Object.entries(START_SETS[setIdx].units))add(u,n);
+  build();
+}
+document.getElementById('nextPack').addEventListener('click',nextStartSet);
+document.getElementById('reset').addEventListener('click',()=>{setIdx=-1;render()});
+const renderNoSet=render;
+render=function(){
+  renderNoSet();
+  if(setIdx<0||!picked.size)return;
+  const p=START_SETS[setIdx],changed=Object.entries(p.units).some(([u,n])=>(qty.get(u)||0)<n);
+  document.getElementById('foeBody').insertAdjacentHTML('afterbegin',`<div class="setinfo"><b>Набор ${setIdx+1} из ${START_SETS.length}</b><span>${Object.entries(p.units).map(([u,n])=>UNITS[u].ru+' ×'+n).join(' + ')}${changed?' (изменён)':''}</span><i class="${p.hp<0?'neg':'pos'}">HP ${p.hp>0?'+':'−'}${Math.abs(p.hp)}</i></div>`);
+};
+// Бюджет: пересчёт сразу после ввода; ручной режим только если число изменил сам игрок
+(function(){
+  const input=document.getElementById('budget'),run=document.getElementById('build');input.min=0;
+  const auto=document.createElement('button');auto.id='autoBudget';auto.textContent='Авто';run.before(auto);
+  let t;
+  input.addEventListener('input',()=>{clearTimeout(t);if(input.value==='')return;t=setTimeout(()=>{manual=true;budget=Math.max(0,Math.min(20000,+input.value||0));if(picked.size)build()},350)});
+  run.addEventListener('click',()=>build());
+  auto.addEventListener('click',()=>{clearTimeout(t);manual=false;if(picked.size)build();else{budget=700;input.value=700}});
+})();
+// Две вкладки: карточки и «Итог» всегда показывают тот же отряд, что открыт в «Вашем отряде»
+let view='all';
+const planMemo={},planRaw=stepPlan;
+stepPlan=en=>{const k=JSON.stringify([en,[...playerUnits],stepCap,[...tech]]);return planMemo[k]||=planRaw(en)};
+const renderViews=render;
+render=function(){
+  const keep=[bestSquad,alts,selectedAlt];
+  const step=view==='steps'&&picked.size&&bestSquad;
+  if(step){
+    const en=[...picked].map(id=>({id,qty:qty.get(id)||1})),army=Object.fromEntries(playerUnits);
+    for(const s of stepPlan(en))for(const [u,n] of Object.entries(s.add))army[u]=(army[u]||0)+n;
+    const x=evaluate(army,en);x.squad=Object.entries(army).flatMap(([u,n])=>Array(n).fill(u));
+    bestSquad=x;alts=[x];selectedAlt=0;
+  }
+  renderViews();
+  [bestSquad,alts,selectedAlt]=keep;
+  document.getElementById('autoBudget').classList.toggle('on',!manual);
+  if(!picked.size)return;
+  const body=document.getElementById('mineBody'),rows=[...body.querySelectorAll('.stp')];
+  const head=body.querySelector('[data-cap]')?.closest('.stphead');
+  if(step){
+    body.querySelectorAll('.grp:has(.tile.auto), :scope > .hint').forEach(e=>e.remove());
+    const list=document.createElement('div');list.className='stplist'+(rows.length>6?' two':'');list.append(...rows);
+    if(head){body.append(head,list)}
+    const role=body.querySelector('.role');
+    if(role){const total=stepPlan([...picked].map(id=>({id,qty:qty.get(id)||1}))).reduce((t,s)=>t+s.price,0);role.textContent=`Докупка по шагам: ${total} supply`;body.append(role)}
+    document.querySelectorAll('.alt').forEach(a=>{a.previousElementSibling?.textContent.trim()==='Варианты:'&&a.previousElementSibling.remove();a.remove()});
+  }else{rows.forEach(r=>r.remove());head?.remove()}
+  body.insertAdjacentHTML('afterbegin',`<div class="tabs" role="tablist">${[['all','Всё сразу'],['steps','По шагам']].map(([v,t])=>`<button role="tab" data-view="${v}" aria-selected="${v===view}">${t}</button>`).join('')}</div>`);
+  body.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+  body.scrollTop=0;
+};
+document.getElementById('prevPack').addEventListener('click',()=>nextStartSet(-1));
+const TECH_UNITS=['arclight','tarantula','fortress','sandworm','mountain'];
+if(!UNITS.fortress.tags.includes('air-atk'))UNITS.fortress.tags.push('air-atk');
+TAG_RU['air-atk']='Зенитка: выкл';
+(function(){
+  const $=i=>document.getElementById(i),board=$('board'),cat=$('catalog'),arts=()=>[...document.querySelectorAll('article')];
+  const hit=(a,b)=>counters(a,b)&&canHit(UNITS[a],UNITS[b]),ru=a=>a.map(u=>UNITS[u].ru).join(', ');
+  const enemies=()=>[...picked].map(id=>({id,qty:qty.get(id)||1}));
+  // отряд, открытый сейчас во вкладке
+  const shown=()=>{if(view!=='steps')return bestSquad;const army=Object.fromEntries(playerUnits);
+    for(const s of stepPlan(enemies()))for(const [u,n] of Object.entries(s.add))army[u]=(army[u]||0)+n;return evaluate(army,enemies())};
+  // отмена
+  let last=null,restoring=false;const stack=[];
+  const snap=()=>JSON.stringify({q:[...picked].map(u=>[u,qty.get(u)||1]),p:[...playerUnits],s:setIdx,t:[...tech]});
+  function undo(){const x=stack.pop();if(!x)return;const o=JSON.parse(x);restoring=true;
+    picked.clear();qty.clear();playerUnits.clear();tech.clear();
+    o.q.forEach(([u,n])=>{picked.add(u);qty.set(u,n)});o.p.forEach(([u,n])=>playerUnits.set(u,n));o.t.forEach(u=>tech.add(u));setIdx=o.s;build();restoring=false}
+  const toggleTech=id=>{tech.has(id)?tech.delete(id):tech.add(id);build()};
+  const prev=render;
+  render=function(){
+    prev();
+    const now=snap();if(last!==null&&now!==last&&!restoring){stack.push(last);if(stack.length>50)stack.shift()}last=now;
+    arts().forEach(c=>{const e=c.querySelector('em.k-air-atk');if(e){const on=tech.has(c.dataset.id);e.textContent=on?'Зенитка: вкл':'Зенитка: выкл';e.classList.toggle('on',on);e.setAttribute('role','switch');e.setAttribute('aria-checked',on)}});
+    const x=picked.size?shown():null;
+    document.querySelectorAll('#mineBody .tile').forEach(t=>{
+      const id=[...arts()].find(c=>t.querySelector('div:not(.ico)').firstChild.textContent===UNITS[c.dataset.id].ru)?.dataset.id;if(!id)return;
+      const small=t.querySelector('small'),head=small.textContent.split(' · бьёт')[0];
+      if(picked.size){const good=[...picked].filter(e=>hit(id,e)),bad=[...picked].filter(e=>hit(e,id));
+        small.textContent=head+' · '+(good.length?'против: '+ru(good):'никого из врагов не контрит')+(bad.length?' · под ударом: '+ru(bad):'')}
+      if(TECH_UNITS.includes(id))small.insertAdjacentHTML('beforeend',` <button class="tech ${tech.has(id)?'on':''}" data-tech="${id}">зенитка: ${tech.has(id)?'вкл':'выкл'}</button>`);
+    });
+    document.querySelectorAll('[data-tech]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleTech(b.dataset.tech)});
+    if(!x)return;
+    const sum=$('sumBody');sum.querySelectorAll('.line').forEach(l=>l.remove());
+    const chip=(u,c)=>`<b class="${c}">${UNITS[u].ru}</b>`;
+    const pairs=enemies().map(e=>{const by=Object.keys(x.army).filter(u=>x.sent[e.id+'|'+u]>0),short=e.qty*cost(e.id)-by.reduce((t,u)=>t+x.sent[e.id+'|'+u]*100,0);
+      return `<div class="pair ${short?'bad':''}">${by.map(u=>chip(u,'us')).join('')}<i>→</i>${chip(e.id,'them')}${short?`<em>не закрыто ${short}</em>`:''}</div>`}).join('');
+    const weak=Object.keys(x.army).filter(u=>[...picked].some(e=>hit(e,u)));
+    const alt=[...sum.querySelectorAll('.alt')][0],anchor=alt?alt.previousElementSibling:null;
+    const html=`<div class="pairs">${pairs}</div>${weak.length?`<div class="weak">Под ударом: ${ru(weak)}</div>`:''}`;
+    anchor?anchor.insertAdjacentHTML('beforebegin',html):sum.insertAdjacentHTML('beforeend',html);
+  };
+  // связи при наведении
+  const clearRel=()=>arts().forEach(c=>{delete c.dataset.rel;delete c.dataset.far});
+  cat.addEventListener('mouseover',e=>{const c=e.target.closest('article');if(!c||document.body.classList.contains('dragging'))return;clearRel();const id=c.dataset.id;
+    arts().forEach(o=>{if(o===c)return;const u=o.dataset.id,a=hit(id,u),b=hit(u,id);if(a||b)o.dataset.rel=a&&b?'обмен':a?'бьёт':'контрит';else o.dataset.far=1})});
+  cat.addEventListener('mouseleave',clearRel);
+  // клики: технология, Shift, правая кнопка
+  cat.addEventListener('pointerdown',e=>{if(e.target.closest('em.k-air-atk')||e.shiftKey)e.stopPropagation()},true);
+  cat.addEventListener('click',e=>{const c=e.target.closest('article');if(!c)return;
+    if(e.target.closest('em.k-air-atk')){e.stopPropagation();toggleTech(c.dataset.id)}else if(e.shiftKey){e.stopPropagation();addPlayer(c.dataset.id)}},true);
+  cat.addEventListener('contextmenu',e=>{const c=e.target.closest('article');if(!c)return;e.preventDefault();if(picked.has(c.dataset.id))change(c.dataset.id,-1)});
+  // фильтры
+  const F=[['AOE',u=>u.tags.includes('aoe')],['Одиночная цель',u=>u.tags.includes('single')],['Земля / воздух',u=>u.target==='all'],['Только земля',u=>u.target==='ground'],['Летает',u=>!!u.flying]],on=new Set();
+  const bar=document.createElement('div');bar.id='filters';
+  bar.innerHTML='<span>Фильтр:</span>'+F.map((f,i)=>`<button data-f="${i}" aria-pressed="false">${f[0]}</button>`).join('')+'<small>Правый клик: −1 врагу · Shift+клик: себе · Ctrl+Z: отмена · начните печатать для поиска · © 2026 TickToad · MIT</small>';
+  board.appendChild(bar);
+  bar.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const i=+b.dataset.f;on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));apply()};
+  // поиск по первым буквам
+  let q='';const box=document.createElement('div');box.id='find';board.appendChild(box);
+  const found=()=>arts().filter(c=>UNITS[c.dataset.id].ru.toLowerCase().replace(/ё/g,'е').split(' ').some((w,i,a)=>a.slice(i).join(' ').startsWith(q)));
+  function apply(){const hits=q?found():[];
+    arts().forEach(c=>{const u=UNITS[c.dataset.id];c.toggleAttribute('data-dim',[...on].some(i=>!F[i][1](u))||(!!q&&!hits.includes(c)));c.toggleAttribute('data-found',hits[0]===c)});
+    box.style.display=q?'block':'none';box.textContent=q?`${q} → ${hits[0]?UNITS[hits[0].dataset.id].ru+' · Enter: врагу, Shift+Enter: себе':'не найдено'}`:''}
+  addEventListener('keydown',e=>{
+    if(e.target.closest?.('input'))return;
+    if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();return undo()}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const stop=()=>{e.preventDefault();e.stopImmediatePropagation();apply()};
+    if(q&&e.key==='Escape'){q='';stop()}
+    else if(q&&e.key==='Backspace'){q=q.slice(0,-1);stop()}
+    else if(q&&e.key==='Enter'){const c=found()[0];if(c){e.shiftKey?addPlayer(c.dataset.id):addEnemy(c.dataset.id);q=''}stop()}
+    else if(/^[а-яёa-z]$/i.test(e.key)||(q&&e.key===' ')){q+=e.key.toLowerCase().replace('ё','е');stop()}
+  },true);
+})();
+renderCatalog();render();fit();
+// Перетаскивание на pointer events: мышь, перо и палец
+(function(){
+  const board=document.getElementById('board'),zones=['foe','mine'].map(id=>document.getElementById(id));
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let d=null,swallow=false,toastTimer;
+  const count=(id,z)=>z==='foe'?(qty.get(id)||0):(playerUnits.get(id)||0);
+  const scale=()=>board.getBoundingClientRect().width/3840;
+  const place=(x,y)=>{d.ghost.style.transform=`translate(${x}px,${y}px) scale(${d.k})`};
+  function start(e){
+    const u=UNITS[d.id],g=document.createElement('div');g.className='ghost';
+    g.innerHTML=`<div class="in"><div class="ico"></div><div class="nm">${u.ru}<small>Тяните вверх к нужному блоку</small></div><span class="pr">${u.cost}</span></div>`;
+    g.querySelector('.ico').innerHTML=d.card.querySelector('.ico').innerHTML;
+    document.body.appendChild(g);d.ghost=g;d.k=scale();d.card.classList.add('lifted');document.body.classList.add('dragging');
+    document.querySelector('.toast')?.remove();
+    zones.forEach(z=>{const foe=z.id==='foe',n=count(d.id,z.id);
+      z.insertAdjacentHTML('beforeend',`<div class="dz"><i>${foe?'⚔':'🛡'}</i><b>${foe?'Добавить врагу':'Старт / бесплатно'}</b><span>${u.ru}: ${n} → ${foe?Math.min(9,n+1):n+1}</span></div>`)});
+  }
+  function move(e){
+    if(!d)return;
+    if(!d.ghost){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;start(e)}
+    const x=e.clientX-90*d.k,y=e.clientY-90*d.k;place(x,y);
+    d.ghost.firstChild.style.setProperty('--tilt',(calm?0:Math.max(-7,Math.min(7,(e.clientX-d.px)*.5)))+'deg');d.px=e.clientX;
+    const over=zones.find(z=>z.contains(document.elementFromPoint(e.clientX,e.clientY)))||null;
+    if(over!==d.over){d.over?.classList.remove('over');over?.classList.add('over');d.over=over;
+      d.ghost.className='ghost'+(over?' to-'+over.id:'');
+      d.ghost.querySelector('small').textContent=!over?'Тяните вверх к нужному блоку':over.id==='foe'?'+1 врагу':'+1 в отряд';}
+  }
+  function toast(id,z){
+    clearTimeout(toastTimer);document.querySelector('.toast')?.remove();
+    const t=document.createElement('div');t.className='toast';t.style.setProperty('--z',z==='foe'?'#ff6b5e':'#35c8ff');
+    t.innerHTML=`${UNITS[id].ru} ${z==='foe'?'добавлен врагу':'добавлен в отряд'} · теперь ×${count(id,z)}<button>Отменить</button>`;
+    t.querySelector('button').onclick=ev=>{ev.stopPropagation();t.remove();
+      if(z==='foe')change(id,-1);else{const n=playerUnits.get(id)-1;n>0?playerUnits.set(id,n):playerUnits.delete(id);build()}};
+    board.appendChild(t);toastTimer=setTimeout(()=>t.remove(),5000);
+  }
+  function end(drop){
+    if(!d)return;const s=d;d=null;
+    if(!s.ghost)return;
+    swallow=true;setTimeout(()=>swallow=false,50);
+    document.body.classList.remove('dragging');zones.forEach(z=>{z.classList.remove('over');z.querySelector('.dz')?.remove()});
+    const zone=drop&&s.over?s.over.id:null;
+    const to=(zone?s.over:s.card).getBoundingClientRect();
+    const done=()=>{s.ghost.remove();s.card.classList.remove('lifted')};
+    if(zone){
+      const before=count(s.id,zone);
+      zone==='foe'?addEnemy(s.id):addPlayer(s.id);
+      if(count(s.id,zone)>before)toast(s.id,zone);
+    }
+    if(calm)return done();
+    // ghost летит в зону или возвращается на место
+    const k=zone?s.k*.35:s.k;
+    s.ghost.animate([{transform:s.ghost.style.transform},{transform:`translate(${to.left+(zone?to.width/2-280*k:0)}px,${to.top+(zone?to.height/2-88*k:0)}px) scale(${k})`,opacity:zone?0:.6}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.then(done,done);
+  }
+  document.getElementById('catalog').addEventListener('pointerdown',e=>{
+    const card=e.target.closest('article');if(!card||e.button!==0||e.target.closest('button'))return;
+    d={card,id:card.dataset.id,x:e.clientX,y:e.clientY,px:e.clientX,over:null,ghost:null};
+  });
+  addEventListener('pointermove',move);
+  addEventListener('pointerup',()=>end(true));
+  addEventListener('pointercancel',()=>end(false));
+  addEventListener('blur',()=>end(false));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&d?.ghost){e.stopImmediatePropagation();end(false)}},true);
+  addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
+  addEventListener('dragstart',e=>e.preventDefault());
+})();
+
+// Полный экран
+(function(){
+  const d=document,el=d.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,exit=d.exitFullscreen||d.webkitExitFullscreen;
+  const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
+  const b=d.createElement('button');b.id='fsBtn';b.type='button';
+  const label=()=>{b.textContent=on()?'✕ Выйти':'⛶ На весь экран';b.title=on()?'Выйти из полного экрана (Esc)':'Развернуть на весь экран'};
+  const fail=()=>{b.textContent='Недоступно здесь';b.title='Откройте файл в обычном браузере или нажмите F11';setTimeout(label,2500)};
+  b.onclick=e=>{e.stopPropagation();if(!req)return fail();try{const p=on()?exit.call(d):req.call(el);p?.catch(fail)}catch(err){fail()}};
+  ['fullscreenchange','webkitfullscreenchange'].forEach(t=>d.addEventListener(t,()=>{label();setTimeout(()=>dispatchEvent(new Event('resize')),100)}));
+  label();
+  (d.getElementById('mbar')||d.querySelector('#sum h2')).appendChild(b);
+})();
+
+// Подсветка связей держится только пока курсор мыши на карточке юнита
+(function(){
+  const clear=()=>document.querySelectorAll('article[data-rel],article[data-far]').forEach(c=>{delete c.dataset.rel;delete c.dataset.far});
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.target.closest?.('article'))clear()},true);
+  document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')clear()});
+  addEventListener('blur',clear);
+})();
+
+// Телефон и планшет: та же композиция; удержание на юните включает подсветку связей
+(function(){
+  const cat=document.getElementById('catalog'),root=document.documentElement,HOLD=380;
+  let touch=false,timer=0,swallow=false,pinned=false,held=null,start=null,swallowUntil=0;
+  const arts=()=>cat.querySelectorAll('article');
+  const clear=()=>arts().forEach(c=>{delete c.dataset.rel;delete c.dataset.far;c.classList.remove('held')});
+  const hit=(a,b)=>counters(a,b)&&canHit(UNITS[a],UNITS[b]);
+  function show(card){
+    clear();held=card;pinned=swallow=true;card.classList.add('held');const id=card.dataset.id;
+    arts().forEach(o=>{if(o===card)return;const u=o.dataset.id,a=hit(id,u),b=hit(u,id);if(a||b)o.dataset.rel=a&&b?'обмен':a?'бьёт':'контрит';else o.dataset.far=1});
+    dispatchEvent(new PointerEvent('pointercancel')); // удержание не должно превращаться в перетаскивание
+    navigator.vibrate?.(15);
+  }
+  // подсветка остаётся после отпускания; гасим только щелчок того же касания
+  const stopHold=()=>{clearTimeout(timer);held=null;if(swallow){swallow=false;swallowUntil=Date.now()+500}};
+  addEventListener('pointerdown',e=>{
+    touch=e.pointerType!=='mouse';
+    if(!touch)return;
+    const card=e.target.closest?.('#catalog article');
+    // любое новое нажатие гасит подсветку; нажатие по юниту при этом его не добавляет
+    if(pinned){pinned=false;clear();swallow=!!card}
+    if(!e.isPrimary){clearTimeout(timer);return} // второй палец: это масштабирование
+    if(!card||e.target.closest('button,em.k-air-atk'))return;
+    start={x:e.clientX,y:e.clientY};clearTimeout(timer);timer=setTimeout(()=>show(card),HOLD);
+  },true);
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&!held&&start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)clearTimeout(timer)},true);
+  ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.isTrusted&&e.pointerType!=='mouse')stopHold()},true));
+  addEventListener('click',e=>{if(Date.now()<swallowUntil){swallowUntil=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+  // браузер после касания имитирует мышь и правый клик: это здесь не нужно
+  ['mouseover','mouseleave','contextmenu'].forEach(t=>addEventListener(t,e=>{if(touch&&e.target.closest?.('#catalog')){e.stopImmediatePropagation();if(t==='contextmenu')e.preventDefault()}},true));
+  // при увеличении двумя пальцами один палец двигает экран, иначе перетаскивает карточку
+  visualViewport?.addEventListener('resize',()=>root.classList.toggle('zoomed',visualViewport.scale>1.05));
+  if(matchMedia('(pointer:coarse)').matches){
+    const n=document.createElement('button');n.id='rotate';n.type='button';
+    n.textContent='Удержите юнита, чтобы увидеть связи; нажмите на экран, чтобы убрать. Двумя пальцами можно увеличить. Телефон удобнее повернуть горизонтально. ✕';
+    n.onclick=()=>n.remove();document.body.appendChild(n);setTimeout(()=>n.remove(),8000);
+  }
+})();
+</script></body></html>
