@@ -5,7 +5,7 @@
 **Разработчик:** TickToad · **Лицензия:** [MIT](LICENSE)
 
 ## Запуск
-Откройте `index.html` в браузере. Чтобы опубликовать: Settings → Pages → Deploy from a branch.
+[ticktoad.github.io/Mechabellum-Counter-Picker/](https://ticktoad.github.io/Mechabellum-Counter-Picker/)
 
 ## Источники данных о контрах
 - https://mechabellum.wiki.gg
