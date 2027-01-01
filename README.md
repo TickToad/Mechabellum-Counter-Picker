@@ -13,7 +13,7 @@ Automatic selection of units against the enemy army. Drag&Drop units into a play
 
 
 
-**Лицензия:** [MIT](LICENSE)
+**License:** [MIT](LICENSE)
 
 ## Launch
 [ticktoad.github.io/Mechabellum-Counter-Picker/](https://ticktoad.github.io/Mechabellum-Counter-Picker/)
