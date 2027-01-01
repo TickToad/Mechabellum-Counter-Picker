@@ -4,9 +4,10 @@
 
 <img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/81e4e0a6-a01e-4903-9bec-af1afe4e4226" />
 
+
+
 <img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/fc49aad0-e1d5-405c-87e2-74dce860f9bc" />
 
-<img width="1704" height="955" alt="image" src="https://github.com/user-attachments/assets/24a3ce5e-2a88-4ee5-8dd9-30978b91ac22" />
 
 
 **Разработчик:** TickToad · **Лицензия:** [MIT](LICENSE)
