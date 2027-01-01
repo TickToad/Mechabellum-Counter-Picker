@@ -1,8 +1,8 @@
 # Mechabellum Counter Picker
 
-<img width="3839" height="2159" alt="image" src="https://github.com/user-attachments/assets/ebc0fc5e-fdc1-40e6-b58c-c8139c9a4d7b" />
-
 Подбор контр-пиков против армии противника.
+
+<img width="3839" height="2159" alt="image" src="https://github.com/user-attachments/assets/f8f397d1-1063-409c-9790-124424551342" />
 
 **Разработчик:** TickToad · **Лицензия:** [MIT](LICENSE)
 
