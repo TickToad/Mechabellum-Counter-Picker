@@ -4,11 +4,11 @@
 
 Автоматическая подсветка контр-пиков юнитов.
 
-[Mechabellum-Counter-Picker-—-Контр-пики-и-сборка-отряда-Mechabellum-Counters-Squad-Builder.webm](https://github.com/user-attachments/assets/0807a214-4060-41c8-b1bd-f049d2be4bde)
+[Automatic highlighting of unit counters.webm](https://github.com/user-attachments/assets/faae5b59-1a77-46dc-9f51-14c3f0d96acc)
 # 
 Автоматический подбор отряда игрока. Drag&Drop юнитов в отряд игрока или противника.
 
-[Mechabellum-Counter-Picker-—-Контр-пики-и-сборка-отряда-Mechabellum-Counters-Squad-Builder (1).webm](https://github.com/user-attachments/assets/f973f399-4247-4c03-a2c3-165c123dba33)
+[Automatic selection of the player's squad. Drag and drop units into the player's or opponent's squad.webm](https://github.com/user-attachments/assets/ae683e54-3cc0-45e7-ae8a-b703aa8f5a32)
 # -
 
 <img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/fc49aad0-e1d5-405c-87e2-74dce860f9bc" />
