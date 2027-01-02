@@ -1,9 +1,12 @@
-# Mechabellum Counter Picker
+### Mechabellum Counter Picker
 
 Free fan-made tool for Mechabellum. Set the enemy army (manually or via start sets) and your budget — the algorithm builds the optimal counter squad, shows threat coverage, squad vulnerability, and alternative builds. Runs in your browser, no install or sign-up required.
 
 ## Launch
 [ticktoad.github.io/Mechabellum-Counter-Picker/](https://ticktoad.github.io/Mechabellum-Counter-Picker/)
+
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/95ba6cb4-9fe6-47a9-ae42-84b6246156ab" />
+
 
 Automatic highlighting of unit counter-picks.
 
@@ -12,9 +15,8 @@ Automatic highlighting of unit counter-picks.
 Automatic selection of units against the enemy army. Drag&Drop units into a player's or enemy's squad.
 
 [Automatic selection of the player's squad. Drag and drop units into the player's or opponent's squad.webm](https://github.com/user-attachments/assets/ae683e54-3cc0-45e7-ae8a-b703aa8f5a32)
-# -
 
-<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/fc49aad0-e1d5-405c-87e2-74dce860f9bc" />
+# Description
 
 Mechabellum Counter Picker is a browser-based decision-support tool for Mechabellum drafts:
 
