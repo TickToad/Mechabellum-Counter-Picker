@@ -1,10 +1,12 @@
-### Mechabellum Counter Picker
+## Mechabellum Counter Picker
 
 Free fan-made tool for Mechabellum. Set the enemy army (manually or via start sets) and your budget — the algorithm builds the optimal counter squad, shows threat coverage, squad vulnerability, and alternative builds. Runs in your browser, no install or sign-up required.
-
+# 
+# 
 ## Launch
 [ticktoad.github.io/Mechabellum-Counter-Picker/](https://ticktoad.github.io/Mechabellum-Counter-Picker/)
-
+# 
+# 
 <img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/95ba6cb4-9fe6-47a9-ae42-84b6246156ab" />
 
 
