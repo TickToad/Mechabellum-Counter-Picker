@@ -11,11 +11,14 @@ Free fan-made tool for Mechabellum. Set the enemy army (manually or via start se
 
 # 
 Automatic highlighting of unit counter-picks.
+
 [Automatic highlighting of unit counters.webm](https://github.com/user-attachments/assets/faae5b59-1a77-46dc-9f51-14c3f0d96acc)
 # 
 # 
 Automatic selection of units against the enemy army. Drag&Drop units into a player's or enemy's squad.
+
 [Automatic selection of the player's squad. Drag and drop units into the player's or opponent's squad.webm](https://github.com/user-attachments/assets/ae683e54-3cc0-45e7-ae8a-b703aa8f5a32)
+# 
 # 
 # Description
 
