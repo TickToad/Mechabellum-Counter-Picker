@@ -6,15 +6,15 @@
   Неофициальный фанатский проект. Mechabellum, названия юнитов и изображения
   принадлежат их правообладателям и под лицензию MIT не подпадают.
 -->
-<html lang="ru"><head>
+<html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="author" content="TickToad">
 <meta name="copyright" content="© 2026 TickToad, MIT License">
 
 <!-- ========== ОСНОВНЫЕ МЕТА-ТЕГИ (RU + EN) ========== -->
-<title>Mechabellum Counter Picker — контр-пики и сборка отряда</title>
-<meta name="description" content="Бесплатный инструмент для Mechabellum: подбор контр-юнитов против армии врага, сборка отряда по бюджету, пошаговый план покупок. Counter picker for Mechabellum: find the best counters, build your squad, and plan every round.">
+<title>Mechabellum Counter Picker: counters and squad builder</title>
+<meta name="description" content="Free Mechabellum counter picker and squad builder: pick enemy units and get counters, a squad within your supply budget and a step-by-step purchase plan.">
 <meta name="keywords" content="Mechabellum, counter picker, контр-пики, сборка отряда, билды, гайд, стратегия, auto battler, Mechabellum counters, Mechabellum guide, Mechabellum build, Mechabellum squad builder, Mechabellum tips, Mechabellum beginner, Mechabellum strategy, мета, тир-лист, Mechabellum tier list">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://ticktoad.github.io/Mechabellum-Counter-Picker/">
@@ -22,10 +22,10 @@
 
 <!-- ========== OPEN GRAPH (Telegram, Discord, VK, Facebook) ========== -->
 <meta property="og:type" content="website">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Mechabellum Counter Picker — контр-пики и сборка отряда">
-<meta property="og:description" content="Подберите контр-юнитов против армии врага в Mechabellum. Бесплатный инструмент для новичков и опытных игроков.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:title" content="Mechabellum Counter Picker: counters and squad builder">
+<meta property="og:description" content="Free Mechabellum counter picker and squad builder: pick enemy units and get counters, a squad within your supply budget and a step-by-step purchase plan.">
 <meta property="og:url" content="https://ticktoad.github.io/Mechabellum-Counter-Picker/">
 <meta property="og:site_name" content="Mechabellum Counter Picker">
 <meta property="og:image" content="https://ticktoad.github.io/Mechabellum-Counter-Picker/preview.png">
@@ -35,8 +35,8 @@
 
 <!-- ========== TWITTER CARD ========== -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mechabellum Counter Picker — контр-пики и сборка отряда">
-<meta name="twitter:description" content="Бесплатный инструмент для Mechabellum: контр-пики, сборка отряда, пошаговый план.">
+<meta name="twitter:title" content="Mechabellum Counter Picker: counters and squad builder">
+<meta name="twitter:description" content="Free Mechabellum counter picker and squad builder: pick enemy units and get counters, a squad within your supply budget and a step-by-step purchase plan.">
 <meta name="twitter:image" content="https://ticktoad.github.io/Mechabellum-Counter-Picker/preview.png">
 
 <!-- ========== ИКОНКА ========== -->
@@ -338,13 +338,13 @@ button,#reset,#build,#nextPack,#prevPack,#autoBudget,#fsBtn,#filters button{clip
 html[lang="en"] article[data-rel="бьёт"]::after{content:'beats'}
 html[lang="en"] article[data-rel="контрит"]::after{content:'counters'}
 html[lang="en"] article[data-rel="обмен"]::after{content:'trade'}
-html[lang="en"] .ico b{visibility:hidden}
+.ico:has(img) b{display:none}
 .seo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style></head><body>
 <div class="seo" data-noi18n>
-<h1>Mechabellum Counter Picker: контр-пики и сборка отряда</h1>
-<p>Бесплатный инструмент для игры Mechabellum: выберите юнитов противника и получите контр-пики, отряд по бюджету припасов и пошаговый план покупок. Стартовые наборы, связи юнитов и теги.</p>
-<p lang="en">Free Mechabellum counter picker and squad builder: pick the enemy units and get counters, a squad within your supply budget and a step-by-step purchase plan.</p>
+<h1>Mechabellum Counter Picker: counters and squad builder</h1>
+<p>Free Mechabellum counter picker and squad builder: pick enemy units and get counters, a squad within your supply budget and a step-by-step purchase plan.</p>
+<p lang="ru">Бесплатный инструмент для игры Mechabellum: выберите юнитов противника и получите контр-пики, отряд по бюджету припасов и пошаговый план покупок.</p>
 </div>
 <noscript><p style="position:fixed;inset:auto 0 0 0;z-index:99;padding:16px;background:#101828;color:#fff;font:16px sans-serif">Для работы инструмента включите JavaScript. Please enable JavaScript to use this tool.</p></noscript><div id="board">
 <div id="army">
@@ -1062,7 +1062,7 @@ Enter: врагу, Shift+Enter: себе=Enter: enemy, Shift+Enter: you
   const L='А-Яа-яЁё',esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const dict=new Map(T),re=new RegExp(`(?<![${L}])(?:${T.map(x=>esc(x[0])).join('|')})(?![${L}])`,'g');
   const tr=s=>/[А-Яа-яЁё]/.test(s)?s.replace(re,m=>dict.get(m)):s;
-  let lang='ru';const title=document.title;
+  let lang='ru';const title='Mechabellum Counter Picker — контр-пики и сборка отряда';
   // один и тот же узел помнит русский оригинал, поэтому обратное переключение мгновенное
   function apply(node,key,value,set){
     const store=node.__i18n||(node.__i18n={});let m=store[key];
@@ -1071,6 +1071,11 @@ Enter: врагу, Shift+Enter: себе=Enter: enemy, Shift+Enter: you
   }
   function walk(n){
     if(n.nodeType===3){if(!n.parentElement?.closest('script,style,#langBtn'))apply(n,'text',n.nodeValue,v=>n.nodeValue=v);return}
+    if(n.nodeType===1&&n.matches('.ico')){const b=n.querySelector('b'),img=n.querySelector('img');
+      if(b){const ru=b.dataset.ru||(b.dataset.ru=b.textContent);const name=Object.keys(NAMES).find(id=>UNITS[id].ru===n.closest('article,.tile,.ghost')?.querySelector('h3,.nm,div:not(.ico)')?.firstChild?.__i18n?.text?.ru);
+        const id=n.closest('article')?.dataset.id||name;const w=id&&NAMES[id].split(' ');
+        const next=lang==='en'?(w?(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase():''):ru;if(b.textContent!==next)b.textContent=next}
+      if(img)apply(img,'alt',img.getAttribute('alt')||'',v=>img.setAttribute('alt',v));return}
     if(n.nodeType!==1||n.matches('script,style,noscript,#langBtn,[data-noi18n]'))return;
     for(const a of ['title','aria-label','placeholder'])if(n.hasAttribute(a))apply(n,a,n.getAttribute(a),v=>n.setAttribute(a,v));
     n.childNodes.forEach(walk);
@@ -1085,6 +1090,6 @@ Enter: врагу, Shift+Enter: себе=Enter: enemy, Shift+Enter: you
     .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label']});
   btn.onclick=e=>{e.stopPropagation();setLang(lang==='ru'?'en':'ru')};
   const fs=document.getElementById('fsBtn');fs?fs.before(btn):document.body.appendChild(btn);
-  setLang('ru');
+  setLang('en');
 })();
 </script></body></html>
